@@ -147,6 +147,7 @@ class Position {
     bool               piece_promotion_on_capture() const;
     bool               mandatory_pawn_promotion() const;
     bool               mandatory_piece_promotion() const;
+    PieceSet           promotion_piece_types(Color c, Square s) const;
     bool               piece_demotion() const;
     bool               blast_on_capture() const;
     PieceSet           blast_immune_types() const;
