@@ -481,6 +481,13 @@ inline PieceSet Position::promotion_piece_types(Color c) const {
     return var->promotionPieceTypes[c];
 }
 
+inline PieceSet Position::promotion_piece_types(Color c, Square s) const {
+    assert(var != nullptr);
+    return var->promotionSquares[c] & make_bitboard(s)
+        ? var->promotionSquarePieceTypes[c][s]
+        : var->promotionPieceTypes[c];
+}
+
 inline bool Position::sittuyin_promotion() const {
     assert(var != nullptr);
     return var->sittuyinPromotion;
