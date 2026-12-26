@@ -99,7 +99,7 @@ ExtMove* make_promotions(const Position& pos, ExtMove* moveList, Square to) {
 
     if (Type == CAPTURES || Type == EVASIONS || Type == NON_EVASIONS)
     {
-        for (PieceSet promotions = pos.promotion_piece_types(c); promotions;)
+        for (PieceSet promotions = pos.promotion_piece_types(c, to); promotions;)
         {
             PieceType pt = pop_msb(promotions);
             if (!pos.promotion_limit(pt) || pos.promotion_limit(pt) > pos.count(c, pt))
@@ -255,7 +255,7 @@ ExtMove* generate_pawn_moves(const Position& pos, ExtMove* moveList, Bitboard ta
                 while (b)
                 {
                     Square to = pop_lsb(b);
-                    if (!(attacks_bb(Us, pt, to, pos.pieces() ^ from) & pos.pieces(Them)))
+                    if ((pos.promotion_piece_types(Us, to) & pt) && !(attacks_bb(Us, pt, to, pos.pieces() ^ from) & pos.pieces(Them)))
                         *moveList++ = make<PROMOTION>(from, to, pt);
                 }
             }
@@ -381,9 +381,12 @@ ExtMove* generate_moves(const Position& pos, ExtMove* moveList, PieceType Pt, Bi
             {
                 PieceType ptP = pop_msb(ps);
                 if (!pos.promotion_limit(ptP) || pos.promotion_limit(ptP) > pos.count(Us, ptP))
-                    for (Bitboard promotions = pawnPromotions; promotions;)
-                        moveList = make_move_and_gating<PROMOTION>(
-                          pos, moveList, pos.side_to_move(), from, pop_lsb(promotions), ptP);
+                    for (Bitboard promotions = pawnPromotions; promotions;) {
+                        Square to = pop_lsb(promotions);
+                        if (pos.promotion_piece_types(Us, to) & ptP)
+                            moveList = make_move_and_gating<PROMOTION>(
+                              pos, moveList, pos.side_to_move(), from, pop_lsb(promotions), ptP);
+                    }
             }
 
         // En passant captures
